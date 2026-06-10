@@ -1,0 +1,351 @@
+---
+title: "EFECTO DE REGULADORES DE CRECIMIENTO Y 
+author: ""
+format:
+  html:
+    toc: true
+    toc-expand: true
+    toc-depth: 4
+    toc-location: left
+    number-sections: true
+    self-contained: true
+    code-fold: true
+    output-file: "ESM"
+editor_options: 
+  chunk_output_type: console
+execute: 
+  warning: false
+  message: false
+  echo: true
+---
+
+# Project Setup
+
+```{r}
+#| label:  setup
+
+source('https://inkaverse.com/setup.r')
+```
+
+# Data import
+
+```{r}
+gs <- "https://docs.google.com/spreadsheets/d/1sPJJ85VR4Xo96ZWhMdBpteHOWd5kvJ400l2UZJdbS-Y/edit?gid=0#gid=0" %>% 
+  as_sheets_id()
+
+dat <- gs %>% 
+  range_read(ss = .,sheet = "dat")
+```
+#modelo estadistico 
+$$n_raiz = u + T + e$$
+```{r}
+#Análisis de varianza
+
+str(dat)
+
+modelo <- aov(n_raiz ~ s, data = dat)
+anova(modelo)
+```
+```{r}
+dat$t_raiz <- as.numeric(dat$t_raiz)
+```
+
+#comparación de medias
+
+```{r}
+library(emmeans)
+
+mc <- emmeans(modelo, ~ s) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+
+```
+
+#Gráfico modelo30
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo, ~ s)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = s, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.20,
+    fill = "purple",
+    color = "purple",
+    linewidth = 0.4
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Sustratos",
+    y = "numero de raices"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "n_raiz60.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#Porcentage de enraizamiento
+
+```{r}
+#Análisis de varianza
+
+str(dat)
+library(agricolae)
+modelo2 <- aov(p_enraizamiento ~ s, data = dat)
+anova(modelo2)
+```
+#comparación de medias
+
+```{r}
+library(emmeans)
+
+mc <- emmeans(modelo2, ~ s) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+#grafico modelo 
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo2, ~ s)
+View(dat)
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = s, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "skyblue",
+    color = "skyblue",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Sustratos",
+    y = "porcentaje de enraizamiento"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "t_raiz.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#Modelo3_Porcentaje de callosidad
+
+```{r}
+#Análisis de varianza
+
+str(dat)
+library(agricolae)
+modelo3 <- aov(p_callosidad ~ s, data = dat)
+anova(modelo3)
+```
+
+```{r}
+mc <- emmeans(modelo3, ~ s) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo3, ~ s)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = s, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "pink",
+    color = "pink",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Sustratos",
+    y = "Porcentaje de callosidad"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "porcentaje de callosidad.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
